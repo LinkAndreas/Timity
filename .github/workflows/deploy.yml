@@ -1,10 +1,10 @@
 name: Deploy to App Store Connect
 
 on:
-  # Every merge into master (a finished release or hotfix) deploys; manual runs stay possible.
+  # Every merge into main (a finished release or hotfix) deploys; manual runs stay possible.
   push:
     branches:
-      - master
+      - main
   workflow_dispatch:
     inputs:
       upload:
@@ -222,9 +222,9 @@ jobs:
             -exportOptionsPlist exportOptions.plist \
             -exportPath $RUNNER_TEMP | xcbeautify
 
-      # Uploads from master and from manual runs that ask for it, never from trial runs.
+      # Uploads from main and from manual runs that ask for it, never from trial runs.
       - name: Upload Build Artifact to App Store Connect
-        if: ${{ github.ref == 'refs/heads/master' || (github.event_name == 'workflow_dispatch' && inputs.upload) }}
+        if: ${{ github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.upload) }}
         run: |
           xcrun altool --upload-app \
             -f ${{ runner.temp }}/Timity.ipa \
@@ -351,9 +351,9 @@ jobs:
             -exportOptionsPlist exportOptions-macOS.plist \
             -exportPath $RUNNER_TEMP/macOS | xcbeautify
 
-      # Uploads from master and from manual runs that ask for it, never from trial runs.
+      # Uploads from main and from manual runs that ask for it, never from trial runs.
       - name: Upload Build Artifact to App Store Connect
-        if: ${{ github.ref == 'refs/heads/master' || (github.event_name == 'workflow_dispatch' && inputs.upload) }}
+        if: ${{ github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.upload) }}
         run: |
           xcrun altool --upload-app \
             -f $RUNNER_TEMP/macOS/Timity.pkg \
