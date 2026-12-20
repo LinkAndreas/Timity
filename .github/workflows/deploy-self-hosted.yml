@@ -34,7 +34,7 @@ jobs:
     name: Test
     # The self-hosted Mac with Xcode 27, using the Xcode it's set up with. The same deploy on GitHub's
     # hosted runner is in deploy.yml.
-    runs-on: [self-hosted, xcode-27]
+    runs-on: [self-hosted, macOS]
     outputs:
       # Whether the Mac App Store profiles are in the secrets yet; without them only iOS deploys.
       has-mac-signing: ${{ steps.mac-signing.outputs.present }}
@@ -117,7 +117,7 @@ jobs:
     name: iOS
     needs: test
     if: ${{ inputs.platform != 'macOS' }}
-    runs-on: [self-hosted, xcode-27]
+    runs-on: [self-hosted, macOS]
 
     steps:
       - name: Select the newest Xcode
@@ -243,7 +243,7 @@ jobs:
     name: macOS
     needs: test
     if: ${{ inputs.platform != 'iOS' && needs.test.outputs.has-mac-signing == 'true' }}
-    runs-on: [self-hosted, xcode-27]
+    runs-on: [self-hosted, macOS]
 
     steps:
       - name: Select the newest Xcode
