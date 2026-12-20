@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/tests-Swift%20Testing-34C759" alt="Swift Testing">
   <img src="https://img.shields.io/badge/localized-11%20languages-8E8E93" alt="Localized in English, German, Spanish, French, Italian, Portuguese (Brazil), Dutch, Japanese, Korean, Simplified Chinese and Russian">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8E8E93" alt="MIT License"></a>
-  <a href="https://github.com/LinkAndreas/Timity/actions/workflows/deploy.yml"><img src="https://github.com/LinkAndreas/Timity/actions/workflows/deploy.yml/badge.svg?branch=master" alt="Deploy to App Store Connect"></a>
+  <a href="https://github.com/LinkAndreas/Timity/actions/workflows/deploy.yml"><img src="https://github.com/LinkAndreas/Timity/actions/workflows/deploy.yml/badge.svg?branch=main" alt="Deploy to App Store Connect"></a>
 </p>
 
 Timity keeps the dates that matter in sight — birthdays, trips, exams, anniversaries — and counts
@@ -122,7 +122,7 @@ reminders, the event store and iCloud sync repair.
 
 ## Deploying
 
-Every merge into `master` — a finished git-flow release or hotfix — runs
+Every merge into `main` — a finished git-flow release or hotfix — runs
 [`deploy.yml`](.github/workflows/deploy.yml) on the self-hosted Mac, with the newest Xcode
 installed there. It runs the tests, then archives and signs the iPhone and iPad app with the Watch
 app and both widget extensions, and the Mac app as an App Store package, and uploads both builds to
