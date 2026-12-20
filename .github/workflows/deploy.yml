@@ -39,10 +39,28 @@ jobs:
       HAS_MAC_SIGNING: ${{ secrets.MAC_PROVISIONING_PROFILE_BASE64 != '' }}
       # Which apps to deploy: both, unless a manual run chooses otherwise.
       PLATFORM: ${{ inputs.platform || 'iOS and macOS' }}
-      # The released Xcode 27.0: the image also has betas, and App Store Connect refuses builds from them.
-      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
 
     steps:
+      - name: Select the newest Xcode
+        run: |
+          # The newest released Xcode on the runner, so a new Xcode needs no change here. Betas are
+          # skipped (their build number ends in a letter): App Store Connect refuses builds from them.
+          DEVELOPER_DIR=$(python3 -c '
+          import glob, plistlib, re
+          xcodes = []
+          for app in glob.glob("/Applications/Xcode*.app"):
+              try:
+                  with open(app + "/Contents/version.plist", "rb") as f:
+                      info = plistlib.load(f)
+              except OSError:
+                  continue
+              if re.search("[a-z]$", info.get("ProductBuildVersion", "")):
+                  continue
+              xcodes.append(([int(p) for p in info["CFBundleShortVersionString"].split(".")], app))
+          print(max(xcodes)[1] + "/Contents/Developer")')
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$DEVELOPER_DIR" xcodebuild -version
+
       - name: Checkout repository
         uses: actions/checkout@v7
 
@@ -61,10 +79,14 @@ jobs:
         run: |
           # A throwaway iPhone on the newest iOS runtime, so the tests run whatever simulators the
           # runner has, and on an OS as new as the deployment target.
+          # Runtimes made for a single device (such as the iPhone Duo seed) are skipped: apps do not
+          # launch on them on the runner. The phone is the newest "iPhone N Pro" that runtime offers.
           read RUNTIME DEVICE_TYPE <<< "$(xcrun simctl list runtimes available -j | python3 -c '
-          import json, sys
-          runtime = max((r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS"), key=lambda r: [int(p) for p in r["version"].split(".")])
-          iphone = [t for t in runtime["supportedDeviceTypes"] if t["productFamily"] == "iPhone"][-1]
+          import json, re, sys
+          runtimes = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and len(r["supportedDeviceTypes"]) > 1]
+          runtime = max(runtimes, key=lambda r: [int(p) for p in r["version"].split(".")])
+          pros = [t for t in runtime["supportedDeviceTypes"] if re.fullmatch(r"iPhone \d+ Pro", t["name"])]
+          iphone = max(pros, key=lambda t: int(t["name"].split()[1]))
           print(runtime["identifier"], iphone["identifier"])')"
           SIMULATOR_ID=$(xcrun simctl create "Deploy Tests" "$DEVICE_TYPE" "$RUNTIME")
           trap 'xcrun simctl delete "$SIMULATOR_ID"' EXIT
