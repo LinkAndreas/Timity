@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/tests-Swift%20Testing-34C759" alt="Swift Testing">
   <img src="https://img.shields.io/badge/localized-11%20languages-8E8E93" alt="Localized in English, German, Spanish, French, Italian, Portuguese (Brazil), Dutch, Japanese, Korean, Simplified Chinese and Russian">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8E8E93" alt="MIT License"></a>
-  <a href="https://github.com/LinkAndreas/Timity/actions/workflows/deploy-self-hosted.yml"><img src="https://github.com/LinkAndreas/Timity/actions/workflows/deploy-self-hosted.yml/badge.svg?branch=master" alt="Deploy to App Store Connect"></a>
+  <a href="https://github.com/LinkAndreas/Timity/actions/workflows/deploy.yml"><img src="https://github.com/LinkAndreas/Timity/actions/workflows/deploy.yml/badge.svg?branch=main" alt="Deploy to App Store Connect"></a>
 </p>
 
 Timity keeps the dates that matter in sight — birthdays, trips, exams, anniversaries — and counts
@@ -122,13 +122,13 @@ reminders, the event store and iCloud sync repair.
 
 ## Deploying
 
-Every merge into `master` — a finished git-flow release or hotfix — runs
-[`deploy.yml`](.github/workflows/deploy.yml) on GitHub's hosted Mac runner. It runs the tests, then
-archives and signs the iPhone and iPad app with the Watch app and both widget extensions, and the
-Mac app as an App Store package, and uploads both builds to App Store Connect with the same build
-number. [`deploy-self-hosted.yml`](.github/workflows/deploy-self-hosted.yml) does the same on a
-self-hosted Mac, started by hand, with the iOS and macOS uploads as separate jobs (so either can be
-run again on its own). The secrets both need are listed in [Docs/Setup.md](Docs/Setup.md).
+Every merge into `main` — a finished git-flow release or hotfix — runs
+[`deploy.yml`](.github/workflows/deploy.yml) on the self-hosted Mac, with the newest Xcode
+installed there. It runs the tests, then archives and signs the iPhone and iPad app with the Watch
+app and both widget extensions, and the Mac app as an App Store package, and uploads both builds to
+App Store Connect with the same build number. The iOS and macOS uploads are separate jobs, so either
+can be run again on its own; a manual run can also deploy just one platform. The secrets it needs
+are listed in [Docs/Setup.md](Docs/Setup.md).
 
 ## Project structure
 
